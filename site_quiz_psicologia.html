@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psicologia — Quiz de Psicologia & Psicanálise</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0a2e;
+    --cream: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --rose: #c46e7a;
+    --teal: #2d7a7a;
+    --deep: #0d0520;
+    --mist: rgba(245,240,232,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--deep);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── BACKGROUND CANVAS ── */
+  #bg-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  /* ── LAYOUT WRAPPER ── */
+  .wrapper {
+    position: relative; z-index: 2;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── HOME SCREEN ── */
+  #home {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 60px 24px;
+  }
+
+  .eye-symbol {
+    width: 90px; height: 90px;
+    margin: 0 auto 32px;
+    position: relative;
+    animation: floatEye 4s ease-in-out infinite;
+  }
+  .eye-symbol svg { width: 100%; height: 100%; }
+
+  @keyframes floatEye {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 8vw, 96px);
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 0.9;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--cream) 50%, var(--rose) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .logo-sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(14px, 2.5vw, 18px);
+    color: var(--gold-light);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    opacity: 0.8;
+  }
+
+  .home-desc {
+    font-size: 16px;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.65);
+    max-width: 520px;
+    margin: 0 auto 48px;
+  }
+
+  .divider-ornament {
+    display: flex; align-items: center; gap: 16px;
+    margin: 0 auto 48px;
+    max-width: 300px;
+  }
+  .divider-ornament span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .divider-ornament i { font-style: normal; color: var(--gold); font-size: 18px; }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto 48px;
+  }
+
+  .cat-card {
+    background: var(--mist);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 16px;
+    padding: 24px 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .cat-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(201,168,76,0.15) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .cat-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(201,168,76,0.5);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 30px rgba(201,168,76,0.1);
+  }
+  .cat-card:hover::before { opacity: 1; }
+  .cat-card.selected {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.12);
+    box-shadow: 0 0 40px rgba(201,168,76,0.2);
+  }
+  .cat-card.selected::before { opacity: 1; }
+
+  .cat-icon { font-size: 32px; margin-bottom: 10px; display: block; }
+  .cat-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+  .cat-count { font-size: 12px; color: var(--gold-light); opacity: 0.7; }
+
+  .difficulty-row {
+    display: flex; gap: 12px; justify-content: center;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+
+  .diff-btn {
+    padding: 10px 28px;
+    border: 1px solid rgba(245,240,232,0.2);
+    border-radius: 100px;
+    background: transparent;
+    color: rgba(245,240,232,0.6);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .diff-btn:hover {
+    border-color: var(--cream);
+    color: var(--cream);
+  }
+  .diff-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--deep);
+    font-weight: 500;
+  }
+
+  .start-btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 18px 52px;
+    background: linear-gradient(135deg, var(--gold) 0%, #a8732e 100%);
+    border: none;
+    border-radius: 100px;
+    color: var(--deep);
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 40px rgba(201,168,76,0.35);
+    letter-spacing: 0.5px;
+  }
+  .start-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 16px 60px rgba(201,168,76,0.5);
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz {
+    min-height: 100vh;
+    padding: 40px 0 80px;
+  }
+
+  .quiz-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 48px;
+    padding-top: 20px;
+  }
+
+  .q-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--cream));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+
+  .score-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--mist);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-size: 14px;
+    color: var(--gold-light);
+  }
+  .score-badge span { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--gold); }
+
+  /* PROGRESS */
+  .progress-section { margin-bottom: 32px; }
+
+  .progress-info {
+    display: flex; justify-content: space-between;
+    font-size: 12px;
+    color: rgba(245,240,232,0.45);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: rgba(245,240,232,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--rose));
+    border-radius: 2px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute; right: -1px; top: 50%;
+    transform: translateY(-50%);
+    width: 7px; height: 7px;
+    background: var(--rose);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--rose);
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+    border: 1px solid rgba(245,240,232,0.1);
+    border-radius: 24px;
+    padding: 48px 44px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .q-category {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 100px;
+    padding: 5px 16px;
+    margin-bottom: 24px;
+  }
+
+  .q-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    font-weight: 900;
+    color: rgba(201,168,76,0.08);
+    position: absolute;
+    top: 24px; right: 36px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 3vw, 24px);
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--cream);
+  }
+
+  /* TIMER */
+  .timer-ring {
+    position: absolute; top: 24px; right: 80px;
+    width: 54px; height: 54px;
+  }
+  .timer-ring svg { transform: rotate(-90deg); }
+  .timer-ring circle { transition: stroke-dashoffset 1s linear; }
+  .timer-num {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  /* OPTIONS */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 600px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .question-card { padding: 32px 24px; }
+  }
+
+  .option {
+    position: relative;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(245,240,232,0.1);
+    border-radius: 16px;
+    padding: 18px 24px 18px 60px;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: left;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .option:nth-child(1) { animation-delay: 0.05s; }
+  .option:nth-child(2) { animation-delay: 0.1s; }
+  .option:nth-child(3) { animation-delay: 0.15s; }
+  .option:nth-child(4) { animation-delay: 0.2s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .option::before {
+    content: attr(data-letter);
+    position: absolute; left: 18px; top: 50%;
+    transform: translateY(-50%);
+    width: 28px; height: 28px;
+    background: rgba(201,168,76,0.12);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--gold);
+    transition: all 0.25s;
+    /* Use flex for pseudo? No—use a span instead below */
+    text-align: center;
+    line-height: 28px;
+  }
+
+  .option:hover:not(.disabled) {
+    border-color: rgba(201,168,76,0.4);
+    background: rgba(201,168,76,0.06);
+    transform: translateX(4px);
+  }
+  .option:hover:not(.disabled)::before {
+    background: rgba(201,168,76,0.2);
+    border-color: var(--gold);
+  }
+
+  .option.correct {
+    border-color: #4ade80;
+    background: rgba(74,222,128,0.08);
+    animation: correct-pulse 0.4s ease;
+  }
+  .option.correct::before {
+    background: rgba(74,222,128,0.2);
+    border-color: #4ade80;
+    color: #4ade80;
+  }
+  @keyframes correct-pulse {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(6px); }
+    75% { transform: translateX(3px); }
+  }
+
+  .option.wrong {
+    border-color: var(--rose);
+    background: rgba(196,110,122,0.08);
+    animation: shake 0.4s ease;
+  }
+  .option.wrong::before {
+    background: rgba(196,110,122,0.2);
+    border-color: var(--rose);
+    color: var(--rose);
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  .option.disabled { cursor: default; pointer-events: none; }
+
+  .option-text {
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgba(245,240,232,0.85);
+  }
+
+  /* EXPLANATION */
+  .explanation {
+    background: rgba(201,168,76,0.07);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 12px 12px 0;
+    padding: 20px 24px;
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(245,240,232,0.75);
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+  .explanation.visible { display: block; }
+  .explanation strong { color: var(--gold-light); font-family: 'Playfair Display', serif; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  .next-btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--gold) 0%, #a8732e 100%);
+    border: none;
+    border-radius: 14px;
+    color: var(--deep);
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.5px;
+    display: none;
+  }
+  .next-btn.visible { display: block; animation: fadeIn 0.3s ease; }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(201,168,76,0.35); }
+
+  /* ── RESULT SCREEN ── */
+  #result {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 60px 24px;
+    text-align: center;
+  }
+
+  .result-circle {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 32px;
+    position: relative;
+    box-shadow: 0 0 60px rgba(201,168,76,0.2), inset 0 0 60px rgba(201,168,76,0.05);
+    animation: resultPop 0.7s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes resultPop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .result-circle::before {
+    content: '';
+    position: absolute; inset: -8px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.2);
+  }
+
+  .result-pct {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .result-pct-label { font-size: 12px; color: var(--gold-light); opacity: 0.7; letter-spacing: 1px; }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 900;
+    margin-bottom: 12px;
+    color: var(--cream);
+  }
+
+  .result-message {
+    font-size: 16px;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.6);
+    max-width: 460px;
+    margin: 0 auto 40px;
+  }
+
+  .result-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    width: 100%; max-width: 480px;
+    margin: 0 auto 40px;
+  }
+
+  .stat-box {
+    background: var(--mist);
+    border: 1px solid rgba(245,240,232,0.08);
+    border-radius: 16px;
+    padding: 20px 12px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .stat-box:nth-child(1) { animation-delay: 0.3s; }
+  .stat-box:nth-child(2) { animation-delay: 0.45s; }
+  .stat-box:nth-child(3) { animation-delay: 0.6s; }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--gold);
+    display: block;
+  }
+  .stat-label { font-size: 11px; color: rgba(245,240,232,0.45); letter-spacing: 1px; text-transform: uppercase; }
+
+  .result-btns {
+    display: flex; gap: 14px; justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    padding: 14px 40px;
+    background: linear-gradient(135deg, var(--gold) 0%, #a8732e 100%);
+    border: none;
+    border-radius: 100px;
+    color: var(--deep);
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 8px 30px rgba(201,168,76,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(201,168,76,0.4); }
+
+  .btn-ghost {
+    padding: 14px 40px;
+    background: transparent;
+    border: 1px solid rgba(245,240,232,0.2);
+    border-radius: 100px;
+    color: rgba(245,240,232,0.7);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .btn-ghost:hover { border-color: var(--cream); color: var(--cream); }
+
+  /* ── FLOATING PARTICLES ── */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    animation: particleFly linear infinite;
+  }
+  @keyframes particleFly {
+    0% { transform: translateY(100vh) translateX(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-100px) translateX(60px) rotate(360deg); opacity: 0; }
+  }
+
+  /* ── NOTIFICATION TOAST ── */
+  .toast {
+    position: fixed; top: 24px; right: 24px;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 100;
+    transform: translateX(200%);
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+    backdrop-filter: blur(10px);
+  }
+  .toast.show { transform: translateX(0); }
+  .toast.correct-toast {
+    background: rgba(74,222,128,0.15);
+    border: 1px solid rgba(74,222,128,0.4);
+    color: #4ade80;
+  }
+  .toast.wrong-toast {
+    background: rgba(196,110,122,0.15);
+    border: 1px solid rgba(196,110,122,0.4);
+    color: var(--rose);
+  }
+
+  /* STREAK */
+  .streak-badge {
+    position: fixed; top: 80px; right: 24px;
+    background: linear-gradient(135deg, var(--gold), var(--rose));
+    color: var(--deep);
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: 100px;
+    z-index: 50;
+    transform: scale(0);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .streak-badge.show { transform: scale(1); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--deep); }
+  ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="toast" id="toast"></div>
+<div class="streak-badge" id="streak-badge">🔥 <span id="streak-num">3</span> em sequência!</div>
+
+<!-- ══════════════════ HOME SCREEN ══════════════════ -->
+<div id="home" class="screen active">
+  <div class="eye-symbol">
+    <svg viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="45" cy="45" rx="40" ry="26" stroke="#c9a84c" stroke-width="2"/>
+      <circle cx="45" cy="45" r="14" fill="rgba(201,168,76,0.15)" stroke="#c9a84c" stroke-width="2"/>
+      <circle cx="45" cy="45" r="6" fill="#c9a84c"/>
+      <circle cx="41" cy="41" r="2" fill="rgba(245,240,232,0.7)"/>
+      <path d="M5 45 Q22 25 45 45 Q68 65 85 45" stroke="rgba(201,168,76,0.3)" stroke-width="1" fill="none"/>
+    </svg>
+  </div>
+
+  <div class="logo">Psyque</div>
+  <div class="logo-sub">Quiz de Psicologia & Psicanálise</div>
+  <p class="home-desc">
+    Mergulhe no inconsciente. Explore os meandros da mente humana com perguntas sobre psicanálise freudiana, teorias junginianas, psicologia cognitiva e muito mais.
+  </p>
+
+  <div class="divider-ornament">
+    <span></span><i>✦</i><span></span>
+  </div>
+
+  <div style="margin-bottom:20px; font-size:13px; color:var(--gold-light); letter-spacing:2px; text-transform:uppercase; opacity:0.7;">Categorias</div>
+  <div class="category-grid" id="cat-grid">
+    <!-- filled by JS -->
+  </div>
+
+  <div style="margin-bottom:16px; font-size:13px; color:var(--gold-light); letter-spacing:2px; text-transform:uppercase; opacity:0.7;">Dificuldade</div>
+  <div class="difficulty-row">
+    <button class="diff-btn active" data-diff="all">Todas</button>
+    <button class="diff-btn" data-diff="easy">Iniciante</button>
+    <button class="diff-btn" data-diff="medium">Intermediário</button>
+    <button class="diff-btn" data-diff="hard">Avançado</button>
+  </div>
+
+  <button class="start-btn" id="start-btn">
+    <span>✦</span> Iniciar Jornada
+  </button>
+</div>
+
+<!-- ══════════════════ QUIZ SCREEN ══════════════════ -->
+<div id="quiz" class="screen">
+  <div class="wrapper">
+    <div class="quiz-header">
+      <div class="q-logo">Psyque</div>
+      <div class="score-badge">✦ <span id="score-display">0</span> pts</div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-info">
+        <span id="q-counter">Pergunta 1 / 15</span>
+        <span id="category-label"></span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="question-card" id="question-card">
+      <div class="q-number" id="q-big-num">01</div>
+      <span class="q-category" id="q-cat">Psicanálise</span>
+      <div class="timer-ring" id="timer-ring">
+        <svg width="54" height="54" viewBox="0 0 54 54">
+          <circle cx="27" cy="27" r="22" fill="none" stroke="rgba(245,240,232,0.06)" stroke-width="3"/>
+          <circle id="timer-circle" cx="27" cy="27" r="22" fill="none" stroke="#c9a84c" stroke-width="3"
+            stroke-linecap="round"
+            stroke-dasharray="138.2"
+            stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num" id="timer-num">20</div>
+      </div>
+      <p class="question-text" id="question-text">Carregando...</p>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+    <div class="explanation" id="explanation"></div>
+    <button class="next-btn" id="next-btn">Próxima Questão →</button>
+  </div>
+</div>
+
+<!-- ══════════════════ RESULT SCREEN ══════════════════ -->
+<div id="result" class="screen">
+  <div class="wrapper">
+    <div class="result-circle">
+      <div class="result-pct" id="result-pct">0%</div>
+      <div class="result-pct-label">Acertos</div>
+    </div>
+
+    <h2 class="result-title" id="result-title">Resultado</h2>
+    <p class="result-message" id="result-message"></p>
+
+    <div class="result-stats">
+      <div class="stat-box">
+        <span class="stat-num" id="stat-correct">0</span>
+        <span class="stat-label">Corretas</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="stat-wrong">0</span>
+        <span class="stat-label">Erradas</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="stat-score">0</span>
+        <span class="stat-label">Pontos</span>
+      </div>
+    </div>
+
+    <div class="result-btns">
+      <button class="btn-primary" id="retry-btn">Tentar Novamente</button>
+      <button class="btn-ghost" id="home-btn">← Menu Principal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════
+const CATEGORIES = [
+  { id: 'psicanalise', name: 'Psicanálise', icon: '🧠', color: '#c9a84c' },
+  { id: 'jung', name: 'Jung & Analítica', icon: '☯️', color: '#c46e7a' },
+  { id: 'cognitiva', name: 'Cognitiva & TCC', icon: '💡', color: '#2d7a7a' },
+  { id: 'geral', name: 'Psicologia Geral', icon: '📚', color: '#8b6dd6' },
+  { id: 'social', name: 'Psicologia Social', icon: '👥', color: '#4a9ade' },
+  { id: 'dev', name: 'Desenvolvimento', icon: '🌱', color: '#5eb87c' },
+];
+
+const ALL_QUESTIONS = [
+  // ── PSICANÁLISE
+  {
+    cat: 'psicanalise', diff: 'easy',
+    q: 'Segundo Freud, qual instância psíquica é regida pelo princípio do prazer e busca satisfação imediata?',
+    opts: ['Ego', 'Superego', 'Id', 'Consciência'],
+    ans: 2,
+    exp: '<strong>Id</strong> — representa a parte mais primitiva da psique, operando pelo princípio do prazer e exigindo satisfação imediata dos instintos. É inteiramente inconsciente e presente desde o nascimento.'
+  },
+  {
+    cat: 'psicanalise', diff: 'easy',
+    q: 'O conceito de "transferência" em psicanálise refere-se a:',
+    opts: [
+      'Transferência de conhecimento entre terapeutas',
+      'Redirecionamento de sentimentos do paciente para o analista',
+      'Técnica de relaxamento progressivo',
+      'Processo de hipnose terapêutica'
+    ],
+    ans: 1,
+    exp: '<strong>Transferência</strong> — processo pelo qual o paciente transfere para o analista sentimentos, desejos e expectativas originalmente dirigidos a figuras significativas de sua história de vida, especialmente os pais.'
+  },
+  {
+    cat: 'psicanalise', diff: 'medium',
+    q: 'Qual mecanismo de defesa envolve atribuir a outros os próprios pensamentos, sentimentos ou impulsos inaceitáveis?',
+    opts: ['Repressão', 'Sublimação', 'Projeção', 'Regressão'],
+    ans: 2,
+    exp: '<strong>Projeção</strong> — mecanismo pelo qual atribuímos a outros características, sentimentos ou desejos que não reconhecemos ou não aceitamos em nós mesmos. Exemplo: uma pessoa que sente hostilidade, mas não a reconhece, pode perceber outros como hostis.'
+  },
+  {
+    cat: 'psicanalise', diff: 'medium',
+    q: 'O "Complexo de Édipo" na teoria freudiana ocorre predominantemente em qual fase do desenvolvimento?',
+    opts: ['Fase oral', 'Fase anal', 'Fase fálica', 'Fase de latência'],
+    ans: 2,
+    exp: '<strong>Fase fálica</strong> (3–6 anos) — neste período, a criança toma consciência das diferenças anatômicas entre os sexos. O menino deseja a mãe e vê o pai como rival, enquanto nas meninas ocorre o complexo paralelo descrito como Complexo de Electra.'
+  },
+  {
+    cat: 'psicanalise', diff: 'hard',
+    q: 'A "pulsão de morte" (Tânatos), introduzida por Freud em "Além do Princípio do Prazer" (1920), representa:',
+    opts: [
+      'O desejo de sono e repouso perpétuo',
+      'Tendência do organismo a retornar a um estado inorgânico',
+      'Impulso agressivo direcionado exclusivamente aos outros',
+      'A repetição compulsiva de traumas como mecanismo de cura'
+    ],
+    ans: 1,
+    exp: '<strong>Tânatos</strong> — Freud propôs que além de Eros (pulsões de vida), existe uma tendência fundamental do organismo vivo a retornar ao estado inorgânico que precedeu a vida. Esta pulsão pode se manifestar como agressividade, masoquismo ou comportamentos autodestrutivos.'
+  },
+  {
+    cat: 'psicanalise', diff: 'hard',
+    q: 'O que Freud denominou "Witz" em sua obra de 1905?',
+    opts: ['Atos falhos cotidianos', 'Os chistes e sua relação com o inconsciente', 'A análise dos sonhos', 'A formação de sintomas histéricos'],
+    ans: 1,
+    exp: '<strong>Der Witz</strong> — "Os chistes e sua relação com o inconsciente" analisa o humor como via de acesso ao inconsciente similar ao sonho e ao ato falho. Os chistes permitem que conteúdos reprimidos encontrem expressão de forma socialmente aceitável.'
+  },
+  // ── JUNG
+  {
+    cat: 'jung', diff: 'easy',
+    q: 'O conceito de "inconsciente coletivo" de Jung refere-se a:',
+    opts: [
+      'Memórias reprimidas compartilhadas por grupos sociais',
+      'Camada mais profunda da psique com conteúdos herdados universalmente',
+      'Inconsciente de uma nação ou povo',
+      'Conjunto de traumas geracionais transmitidos culturalmente'
+    ],
+    ans: 1,
+    exp: '<strong>Inconsciente coletivo</strong> — proposto por Jung como uma camada mais profunda do inconsciente, diferente do pessoal, contendo heranças psíquicas universais expressas nos arquétipos — padrões primordiais de experiência presentes em todas as culturas.'
+  },
+  {
+    cat: 'jung', diff: 'easy',
+    q: 'Qual arquétipo junguiano representa a "sombra"?',
+    opts: [
+      'A máscara social que apresentamos ao mundo',
+      'Os aspectos inconscientes e rejeitados da personalidade',
+      'A imagem interna do feminino no homem',
+      'O guia interior de sabedoria'
+    ],
+    ans: 1,
+    exp: '<strong>Sombra</strong> — arquétipo que representa o "lado escuro" da personalidade, os aspectos que negamos, reprimimos ou nunca reconhecemos em nós mesmos. Jung considerava fundamental confrontar a sombra para o processo de individuação.'
+  },
+  {
+    cat: 'jung', diff: 'medium',
+    q: 'O conceito junguiano de "anima/animus" descreve:',
+    opts: [
+      'A força vital presente em todos os seres vivos',
+      'Imagem arquetípica do feminino (anima) no homem e do masculino (animus) na mulher',
+      'A relação entre consciente e inconsciente pessoal',
+      'Dois tipos opostos de temperamento psicológico'
+    ],
+    ans: 1,
+    exp: '<strong>Anima/Animus</strong> — a anima é a personificação das qualidades femininas no homem, e o animus é a personificação das qualidades masculinas na mulher. Esses arquétipos representam a contrassexualidade da psique e funcionam como pontes para o inconsciente profundo.'
+  },
+  {
+    cat: 'jung', diff: 'medium',
+    q: '"Sincronicidade", termo criado por Jung, significa:',
+    opts: [
+      'Sincronização entre estados emocionais de duas pessoas em terapia',
+      'Ocorrência de dois ou mais eventos coincidentes com significado mas sem causalidade',
+      'Ritmo biológico do ciclo sono-vigília',
+      'Técnica de hipnose desenvolvida por Jung'
+    ],
+    ans: 1,
+    exp: '<strong>Sincronicidade</strong> — Jung definiu como "coincidência significativa", a ocorrência de dois ou mais eventos que parecem relacionados de forma significativa, mas sem relação de causa e efeito. Exemplos clássicos incluem sonhos premonitórios ou pensamentos que coincident com eventos externos.'
+  },
+  {
+    cat: 'jung', diff: 'hard',
+    q: 'O processo de "individuação" em Jung refere-se a:',
+    opts: [
+      'Separação psicológica saudável dos pais na adolescência',
+      'Tornar-se um indivíduo psíquico único integrando consciente e inconsciente',
+      'Desenvolvimento das funções cognitivas de Piaget',
+      'Adaptação do indivíduo às normas sociais'
+    ],
+    ans: 1,
+    exp: '<strong>Individuação</strong> — processo psicológico de tornar-se um ser psíquico individual, único e indivisível. Envolve integrar os opostos da psique (persona e sombra, anima/animus, ego e self), levando à totalidade. Jung via este como o objetivo maior do desenvolvimento psíquico humano.'
+  },
+  // ── COGNITIVA
+  {
+    cat: 'cognitiva', diff: 'easy',
+    q: 'Na TCC, as "distorções cognitivas" são definidas como:',
+    opts: [
+      'Ilusões perceptivas causadas por danos neurológicos',
+      'Padrões sistemáticos de pensamento enviesados que distorcem a realidade',
+      'Erros de memória relacionados ao trauma',
+      'Crenças religiosas irracionais'
+    ],
+    ans: 1,
+    exp: '<strong>Distorções cognitivas</strong> — conceito central de Aaron Beck, são padrões automáticos de pensamento distorcidos que perpetuam emoções negativas. Exemplos incluem catastrofização, leitura mental, filtro mental, tudo-ou-nada, e personalização.'
+  },
+  {
+    cat: 'cognitiva', diff: 'easy',
+    q: 'A "Tríade Cognitiva" de Aaron Beck consiste em visões negativas sobre:',
+    opts: [
+      'Passado, presente e futuro',
+      'Si mesmo, mundo e futuro',
+      'Família, trabalho e relacionamentos',
+      'Emoções, pensamentos e comportamentos'
+    ],
+    ans: 1,
+    exp: '<strong>Tríade Cognitiva de Beck</strong> — modelo central da depressão na TCC, que descreve três padrões de pensamento negativos: sobre si mesmo (sou inadequado), sobre o mundo (o mundo é muito exigente) e sobre o futuro (o futuro é sem esperança).'
+  },
+  {
+    cat: 'cognitiva', diff: 'medium',
+    q: 'A "dessensibilização sistemática" de Wolpe é uma técnica comportamental utilizada para:',
+    opts: [
+      'Tratar transtornos dissociativos',
+      'Reduzir respostas de ansiedade e fobias através de exposição gradual',
+      'Desenvolver habilidades de assertividade',
+      'Processar memórias traumáticas via movimentos oculares'
+    ],
+    ans: 1,
+    exp: '<strong>Dessensibilização Sistemática</strong> — Joseph Wolpe combinou relaxamento muscular progressivo com exposição gradual ao estímulo fóbico (hierarquia de ansiedade). Baseia-se no princípio da inibição recíproca: estados de relaxamento são incompatíveis com ansiedade.'
+  },
+  {
+    cat: 'cognitiva', diff: 'hard',
+    q: 'O conceito de "metacognição" em psicologia cognitiva refere-se a:',
+    opts: [
+      'Cognição além da capacidade do consciente humano médio',
+      'Conhecimento e regulação dos próprios processos cognitivos',
+      'Modelo computacional da mente humana',
+      'Técnica de mindfulness aplicada à cognição'
+    ],
+    ans: 1,
+    exp: '<strong>Metacognição</strong> — "pensar sobre o pensar", conceito popularizado por John Flavell. Envolve o conhecimento dos próprios processos cognitivos (metacognição declarativa) e a capacidade de monitorar e regular esses processos (metacognição procedimental).'
+  },
+  // ── GERAL
+  {
+    cat: 'geral', diff: 'easy',
+    q: 'O experimento de Pavlov com cães demonstrou o princípio do:',
+    opts: ['Condicionamento operante', 'Condicionamento clássico', 'Aprendizagem observacional', 'Reforço intermitente'],
+    ans: 1,
+    exp: '<strong>Condicionamento clássico</strong> — Ivan Pavlov demonstrou que um estímulo neutro (sino) pode adquirir a capacidade de eliciar uma resposta reflexa (salivação) quando repetidamente pareado com um estímulo incondicionado (comida). Fundamento do behaviorismo clássico.'
+  },
+  {
+    cat: 'geral', diff: 'easy',
+    q: 'A hierarquia das necessidades de Maslow tem em sua base (nível mais fundamental):',
+    opts: ['Necessidades de segurança', 'Necessidades fisiológicas', 'Necessidades de autoestima', 'Necessidade de pertencimento'],
+    ans: 1,
+    exp: '<strong>Necessidades fisiológicas</strong> — a base da pirâmide de Maslow inclui fome, sede, sono, respiração e reprodução. Apenas após satisfazer essas necessidades básicas é que o indivíduo busca segurança, pertencimento, estima e, por fim, autorrealização.'
+  },
+  {
+    cat: 'geral', diff: 'medium',
+    q: 'A "indefensabilidade aprendida" (learned helplessness) de Seligman descreve:',
+    opts: [
+      'Síndrome de burnout em profissionais de saúde',
+      'Estado em que o organismo aprende que não tem controle sobre eventos adversos',
+      'Déficit cognitivo na doença de Alzheimer',
+      'Padrão de apego inseguro-evitativo'
+    ],
+    ans: 1,
+    exp: '<strong>Desamparo aprendido</strong> — Seligman observou que animais expostos a choques inevitáveis paravam de tentar escapar mesmo quando o escape era possível. Este modelo tornou-se influente para entender a depressão humana: a crença de ausência de controle leva à passividade e desistência.'
+  },
+  {
+    cat: 'geral', diff: 'medium',
+    q: 'O "Experimento de Obediência" de Milgram demonstrou que:',
+    opts: [
+      'A maioria das pessoas desobedece autoridades em situações de conflito moral',
+      'Pessoas comuns podem cometer atos cruéis quando guiadas por autoridade legítima',
+      'Conformidade grupal supera a influência de autoridade individual',
+      'A agressividade humana é primariamente inata'
+    ],
+    ans: 1,
+    exp: '<strong>Milgram (1963)</strong> — o experimento mais controverso da psicologia social demonstrou que ~65% dos participantes administravam o que acreditavam ser choques elétricos fatais apenas porque uma figura de autoridade (cientista) os instruía. Revelou a profunda tendência humana à obediência.'
+  },
+  {
+    cat: 'geral', diff: 'hard',
+    q: 'O conceito de "affordance" de James Gibson na psicologia ecológica refere-se a:',
+    opts: [
+      'Capacidade cognitiva de antecipação e planejamento futuro',
+      'Possibilidades de ação que o ambiente oferece a um organismo',
+      'Custo-benefício na tomada de decisões racionais',
+      'Memória de trabalho na resolução de problemas'
+    ],
+    ans: 1,
+    exp: '<strong>Affordance</strong> — Gibson propôs que percebemos diretamente as "possibilidades de ação" do ambiente em relação às nossas capacidades. Uma maçaneta "oferece" (affords) ser girada; uma cadeira "oferece" ser sentada. A percepção é ativa e relacional, não uma representação passiva.'
+  },
+  // ── SOCIAL
+  {
+    cat: 'social', diff: 'easy',
+    q: 'O "efeito halo" refere-se à tendência de:',
+    opts: [
+      'Memorizar melhor informações associadas a emoções positivas',
+      'Inferir outras qualidades positivas a partir de uma característica favorável inicial',
+      'Avaliar mais positivamente pessoas de nossa própria cultura',
+      'Subestimar as dificuldades dos outros'
+    ],
+    ans: 1,
+    exp: '<strong>Efeito Halo</strong> — tendência cognitiva de deixar que uma impressão geral positiva (ou negativa) sobre uma pessoa influencie julgamentos sobre suas características específicas. Demonstrado por Edward Thorndike em 1920: pessoas atraentes são percebidas como mais inteligentes, bondosas e competentes.'
+  },
+  {
+    cat: 'social', diff: 'medium',
+    q: 'A "dissonância cognitiva" de Festinger descreve o desconforto gerado por:',
+    opts: [
+      'Conflito entre valores de diferentes culturas',
+      'Conflito entre duas cognições (crenças, valores ou comportamentos) incompatíveis',
+      'Dificuldade em tomar decisões com muitas opções',
+      'Discordância entre percepção e realidade objetiva'
+    ],
+    ans: 1,
+    exp: '<strong>Dissonância cognitiva</strong> — Leon Festinger (1957) demonstrou que manter duas cognições contraditórias gera tensão psicológica que motivamos reduzir. Clássico exemplo: fumantes que conhecem os riscos do cigarro racionalizam o comportamento de fumar para reduzir a dissonância.'
+  },
+  {
+    cat: 'social', diff: 'hard',
+    q: 'O "Experimento da Prisão de Stanford" (Zimbardo, 1971) foi interrompido precocemente porque:',
+    opts: [
+      'Os participantes recusaram-se a assumir os papéis atribuídos',
+      'Guardas "falsos" internalizaram os papéis e abusaram dos prisioneiros',
+      'Revelou que papéis sociais têm efeito mínimo no comportamento',
+      'Os prisioneiros resistiram efetivamente aos guardas'
+    ],
+    ans: 1,
+    exp: '<strong>Zimbardo (1971)</strong> — estudantes normais, randomicamente atribuídos como "guardas" ou "prisioneiros", internalizaram rapidamente esses papéis. Guardas tornaram-se abusivos; prisioneiros, submissos e perturbados. O experimento foi interrompido após 6 dias (dos 14 planejados), demonstrando o poder das situações sobre o comportamento.'
+  },
+  // ── DESENVOLVIMENTO
+  {
+    cat: 'dev', diff: 'easy',
+    q: 'No modelo de Piaget, a "assimilação" é o processo de:',
+    opts: [
+      'Modificar esquemas existentes para acomodar novas informações',
+      'Interpretar novas experiências usando esquemas cognitivos já existentes',
+      'Equilibrar assimilação e acomodação',
+      'Internalizar normas sociais na infância'
+    ],
+    ans: 1,
+    exp: '<strong>Assimilação</strong> — quando uma nova experiência é interpretada e incorporada dentro dos esquemas cognitivos já existentes, sem modificá-los. Por exemplo, uma criança que chama todos os animais de "cachorro" está assimilando diferentes animais ao esquema que tem de cachorro.'
+  },
+  {
+    cat: 'dev', diff: 'medium',
+    q: 'A teoria do apego de Bowlby propõe que o apego é:',
+    opts: [
+      'Resultado do condicionamento da criança ao cuidador que provê alimento',
+      'Sistema comportamental biologicamente programado que busca proximidade protetora',
+      'Projeção das pulsões orais da criança no cuidador',
+      'Condicionamento operante de comportamentos de choro e sorriso'
+    ],
+    ans: 1,
+    exp: '<strong>John Bowlby</strong> propôs que o apego é um sistema comportamental evolutivamente adaptado, distinto da alimentação, que busca proximidade ao cuidador como "base segura" para exploração. Mary Ainsworth expandiu a teoria com a "Situação Estranha" e os tipos de apego.'
+  },
+  {
+    cat: 'dev', diff: 'hard',
+    q: 'A "Zona de Desenvolvimento Proximal" (ZDP) de Vygotsky é definida como:',
+    opts: [
+      'Nível de desenvolvimento cognitivo que a criança nunca alcançará sem instrução',
+      'Distância entre o que a criança faz sozinha e o que faz com orientação',
+      'Janela crítica de desenvolvimento linguístico na primeira infância',
+      'Déficit de aprendizagem em contextos educacionais inadequados'
+    ],
+    ans: 1,
+    exp: '<strong>ZDP de Vygotsky</strong> — a distância entre o nível de desenvolvimento real (o que a criança consegue fazer independentemente) e o nível de desenvolvimento potencial (o que consegue com mediação de um adulto ou par mais experiente). A instrução eficaz ocorre nesta zona, gerando desenvolvimento.'
+  },
+];
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let state = {
+  questions: [],
+  current: 0,
+  score: 0,
+  correctCount: 0,
+  streak: 0,
+  maxStreak: 0,
+  answered: false,
+  selectedCats: [],
+  selectedDiff: 'all',
+  timer: null,
+  timeLeft: 20,
+};
+
+// ═══════════════════════════════════════════════════════
+//  CANVAS BACKGROUND
+// ═══════════════════════════════════════════════════════
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let orbs = [];
+
+function initCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  orbs = Array.from({ length: 5 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: 200 + Math.random() * 200,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    hue: Math.random() < 0.5 ? 42 : 330,
+    alpha: 0.04 + Math.random() * 0.04,
+  }));
+}
+
+function drawBg() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const grad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width);
+  grad.addColorStop(0, '#1a0a2e');
+  grad.addColorStop(1, '#0d0520');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  orbs.forEach(o => {
+    o.x += o.vx; o.y += o.vy;
+    if (o.x < -o.r) o.x = canvas.width + o.r;
+    if (o.x > canvas.width + o.r) o.x = -o.r;
+    if (o.y < -o.r) o.y = canvas.height + o.r;
+    if (o.y > canvas.height + o.r) o.y = -o.r;
+    const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+    g.addColorStop(0, `hsla(${o.hue}, 60%, 50%, ${o.alpha})`);
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  requestAnimationFrame(drawBg);
+}
+
+window.addEventListener('resize', initCanvas);
+initCanvas();
+drawBg();
+
+// ═══════════════════════════════════════════════════════
+//  PARTICLES
+// ═══════════════════════════════════════════════════════
+function spawnParticles(n = 8) {
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 2 + Math.random() * 4;
+    const left = 10 + Math.random() * 80;
+    const dur = 5 + Math.random() * 8;
+    const delay = Math.random() * 3;
+    const shapes = ['●', '✦', '◆', '✧'];
+    p.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+    p.style.cssText = `left:${left}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;color:rgba(201,168,76,${0.2+Math.random()*0.4});`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), (dur + delay) * 1000);
+  }
+}
+setInterval(spawnParticles, 4000);
+spawnParticles(12);
+
+// ═══════════════════════════════════════════════════════
+//  HOME SETUP
+// ═══════════════════════════════════════════════════════
+function buildCategoryGrid() {
+  const grid = document.getElementById('cat-grid');
+  grid.innerHTML = '';
+  const countAll = { all: ALL_QUESTIONS.length };
+  CATEGORIES.forEach(c => {
+    countAll[c.id] = ALL_QUESTIONS.filter(q => q.cat === c.id).length;
+  });
+
+  // "All" card
+  const allCard = document.createElement('div');
+  allCard.className = 'cat-card selected';
+  allCard.dataset.cat = 'all';
+  allCard.innerHTML = `<span class="cat-icon">🌌</span><div class="cat-name">Todas</div><div class="cat-count">${countAll.all} questões</div>`;
+  allCard.addEventListener('click', () => toggleCat('all', allCard));
+  grid.appendChild(allCard);
+
+  CATEGORIES.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    card.dataset.cat = c.id;
+    card.innerHTML = `<span class="cat-icon">${c.icon}</span><div class="cat-name">${c.name}</div><div class="cat-count">${countAll[c.id]} questões</div>`;
+    card.addEventListener('click', () => toggleCat(c.id, card));
+    grid.appendChild(card);
+  });
+}
+
+function toggleCat(id, card) {
+  const allCard = document.querySelector('.cat-card[data-cat="all"]');
+  if (id === 'all') {
+    document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.selectedCats = [];
+  } else {
+    allCard.classList.remove('selected');
+    card.classList.toggle('selected');
+    state.selectedCats = [...document.querySelectorAll('.cat-card.selected')]
+      .map(c => c.dataset.cat).filter(x => x !== 'all');
+    if (state.selectedCats.length === 0) {
+      allCard.classList.add('selected');
+    }
+  }
+}
+
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.selectedDiff = btn.dataset.diff;
+  });
+});
+
+buildCategoryGrid();
+
+// ═══════════════════════════════════════════════════════
+//  QUIZ LOGIC
+// ═══════════════════════════════════════════════════════
+function startQuiz() {
+  let pool = ALL_QUESTIONS;
+  if (state.selectedCats.length > 0) {
+    pool = pool.filter(q => state.selectedCats.includes(q.cat));
+  }
+  if (state.selectedDiff !== 'all') {
+    const diffMap = { easy: 'easy', medium: 'medium', hard: 'hard' };
+    pool = pool.filter(q => q.diff === diffMap[state.selectedDiff]);
+  }
+  if (pool.length === 0) pool = ALL_QUESTIONS;
+
+  // shuffle & pick up to 15
+  pool = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(15, pool.length));
+  state.questions = pool;
+  state.current = 0;
+  state.score = 0;
+  state.correctCount = 0;
+  state.streak = 0;
+  state.maxStreak = 0;
+  state.answered = false;
+
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = state.questions[state.current];
+  const total = state.questions.length;
+  const idx = state.current;
+
+  document.getElementById('q-counter').textContent = `Pergunta ${idx+1} / ${total}`;
+  document.getElementById('progress-fill').style.width = `${((idx) / total) * 100}%`;
+  document.getElementById('q-big-num').textContent = String(idx + 1).padStart(2, '0');
+
+  const catObj = CATEGORIES.find(c => c.id === q.cat) || { name: q.cat, icon: '📚' };
+  document.getElementById('q-cat').textContent = `${catObj.icon} ${catObj.name}`;
+  document.getElementById('category-label').textContent = ({ easy:'Iniciante', medium:'Intermediário', hard:'Avançado' })[q.diff] || '';
+  document.getElementById('question-text').textContent = q.q;
+
+  document.getElementById('score-display').textContent = state.score;
+
+  // options
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.setAttribute('data-letter', letters[i]);
+    btn.innerHTML = `<span class="option-text">${opt}</span>`;
+    btn.addEventListener('click', () => selectOption(i, btn));
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('explanation').className = 'explanation';
+  document.getElementById('next-btn').className = 'next-btn';
+  state.answered = false;
+
+  startTimer();
+}
+
+function selectOption(i, btn) {
+  if (state.answered) return;
+  state.answered = true;
+  stopTimer();
+
+  const q = state.questions[state.current];
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('disabled'));
+
+  if (i === q.ans) {
+    btn.classList.add('correct');
+    const points = { easy: 10, medium: 20, hard: 30 }[q.diff] + Math.max(0, state.timeLeft * 2);
+    state.score += points;
+    state.correctCount++;
+    state.streak++;
+    state.maxStreak = Math.max(state.maxStreak, state.streak);
+    showToast(`+${points} pts — Correto! ✓`, 'correct-toast');
+    if (state.streak >= 3) showStreakBadge();
+    document.getElementById('score-display').textContent = state.score;
+  } else {
+    btn.classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    state.streak = 0;
+    hideStreakBadge();
+    showToast('Resposta errada ✗', 'wrong-toast');
+  }
+
+  // explanation
+  const exp = document.getElementById('explanation');
+  exp.innerHTML = q.exp;
+  exp.classList.add('visible');
+
+  document.getElementById('next-btn').className = 'next-btn visible';
+}
+
+// timer
+function startTimer() {
+  state.timeLeft = 20;
+  updateTimerUI(20, 20);
+  clearInterval(state.timer);
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    updateTimerUI(state.timeLeft, 20);
+    if (state.timeLeft <= 0) {
+      stopTimer();
+      timeOut();
+    }
+  }, 1000);
+}
+
+function stopTimer() { clearInterval(state.timer); }
+
+function timeOut() {
+  if (state.answered) return;
+  state.answered = true;
+  const q = state.questions[state.current];
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('disabled'));
+  opts[q.ans].classList.add('correct');
+  state.streak = 0;
+  hideStreakBadge();
+  showToast('⏰ Tempo esgotado!', 'wrong-toast');
+
+  const exp = document.getElementById('explanation');
+  exp.innerHTML = q.exp;
+  exp.classList.add('visible');
+  document.getElementById('next-btn').className = 'next-btn visible';
+}
+
+function updateTimerUI(val, max) {
+  document.getElementById('timer-num').textContent = val;
+  const r = 22, circ = 2 * Math.PI * r;
+  const offset = circ * (1 - val / max);
+  document.getElementById('timer-circle').style.strokeDashoffset = offset;
+  const hue = (val / max) * 45; // from warm gold to rose
+  document.getElementById('timer-circle').style.stroke = val <= 5 ? '#c46e7a' : '#c9a84c';
+}
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  state.current++;
+  if (state.current >= state.questions.length) {
+    showResult();
+  } else {
+    // slide card
+    const card = document.getElementById('question-card');
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = '';
+    renderQuestion();
+  }
+});
+
+// ═══════════════════════════════════════════════════════
+//  RESULT
+// ═══════════════════════════════════════════════════════
+function showResult() {
+  stopTimer();
+  const total = state.questions.length;
+  const pct = Math.round((state.correctCount / total) * 100);
+
+  document.getElementById('result-pct').textContent = pct + '%';
+  document.getElementById('stat-correct').textContent = state.correctCount;
+  document.getElementById('stat-wrong').textContent = total - state.correctCount;
+  document.getElementById('stat-score').textContent = state.score;
+
+  let title, msg;
+  if (pct === 100) {
+    title = 'Mestre da Mente! 🧠';
+    msg = 'Resultado perfeito! Seu conhecimento sobre psicologia é excepcional. Você domina tanto a teoria freudiana quanto as abordagens modernas.';
+  } else if (pct >= 80) {
+    title = 'Analista Excelente ✦';
+    msg = 'Impressionante! Você possui um domínio sólido da psicologia e psicanálise. Poucos chegam a este nível de compreensão da mente humana.';
+  } else if (pct >= 60) {
+    title = 'Explorador da Psique';
+    msg = 'Bom resultado! Você tem boas bases em psicologia. Continue explorando as profundezas da mente — cada conceito novo revela novos horizontes.';
+  } else if (pct >= 40) {
+    title = 'Em Desenvolvimento';
+    msg = 'Você está construindo seu caminho. A jornada pela psicologia é longa e fascinante — cada erro é uma nova oportunidade de aprendizado.';
+  } else {
+    title = 'O Inconsciente Aguarda';
+    msg = 'A mente humana guarda muitos segredos ainda por descobrir. Não desanime — Freud também precisou de anos de estudo e autoanálise!';
+  }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-message').textContent = msg;
+
+  showScreen('result');
+  spawnParticles(20);
+}
+
+document.getElementById('retry-btn').addEventListener('click', startQuiz);
+document.getElementById('home-btn').addEventListener('click', () => {
+  stopTimer();
+  showScreen('home');
+});
+document.getElementById('start-btn').addEventListener('click', startQuiz);
+
+// ═══════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showToast(msg, cls) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${cls} show`;
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showStreakBadge() {
+  const b = document.getElementById('streak-badge');
+  document.getElementById('streak-num').textContent = state.streak;
+  b.classList.add('show');
+}
+function hideStreakBadge() {
+  document.getElementById('streak-badge').classList.remove('show');
+}
+</script>
+</body>
+</html>
